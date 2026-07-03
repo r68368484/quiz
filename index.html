@@ -1,0 +1,743 @@
+<!doctype html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<title>MAFA – Silos & bulkhantering sedan 1958</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="MAFA utvecklar och tillverkar silos, transportskruvar och utfodringssystem för lantbruk, industri och bioenergi. Egen fabrik i Ängelholm sedan 1958.">
+<style>
+  /* ============ TOKENS ============ */
+  :root{
+    --paper:#F6F4F0;
+    --paper-2:#EDEAE3;
+    --ink:#1D2126;
+    --ink-2:#3A4149;
+    --steel:#5C6670;
+    --accent:#D6392B;
+    --accent-ink:#B02A1E;
+    --line:#D8D4CD;
+    --card:#FFFFFF;
+    --dark-ground:#1D2126;
+    --dark-ink:#F1EEE8;
+    --shadow:0 1px 2px rgba(29,33,38,.06),0 8px 24px rgba(29,33,38,.07);
+    --radius:6px;
+    --font-display:"Futura","Futura PT","Century Gothic","Trebuchet MS",Avenir,system-ui,sans-serif;
+    --font-body:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+    --font-mono:ui-monospace,"SF Mono","Cascadia Code",Consolas,Menlo,monospace;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --paper:#14171A;
+      --paper-2:#1B1F23;
+      --ink:#F1EEE8;
+      --ink-2:#C8C4BC;
+      --steel:#8B959F;
+      --accent:#E8503F;
+      --accent-ink:#F06A5A;
+      --line:#2E343A;
+      --card:#1D2126;
+      --dark-ground:#0E1113;
+      --dark-ink:#F1EEE8;
+      --shadow:0 1px 2px rgba(0,0,0,.3),0 8px 24px rgba(0,0,0,.35);
+    }
+  }
+  :root[data-theme="light"]{
+    --paper:#F6F4F0;--paper-2:#EDEAE3;--ink:#1D2126;--ink-2:#3A4149;--steel:#5C6670;
+    --accent:#D6392B;--accent-ink:#B02A1E;--line:#D8D4CD;--card:#FFFFFF;
+    --dark-ground:#1D2126;--dark-ink:#F1EEE8;
+    --shadow:0 1px 2px rgba(29,33,38,.06),0 8px 24px rgba(29,33,38,.07);
+  }
+  :root[data-theme="dark"]{
+    --paper:#14171A;--paper-2:#1B1F23;--ink:#F1EEE8;--ink-2:#C8C4BC;--steel:#8B959F;
+    --accent:#E8503F;--accent-ink:#F06A5A;--line:#2E343A;--card:#1D2126;
+    --dark-ground:#0E1113;--dark-ink:#F1EEE8;
+    --shadow:0 1px 2px rgba(0,0,0,.3),0 8px 24px rgba(0,0,0,.35);
+  }
+
+  /* ============ BASE ============ */
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  @media (prefers-reduced-motion: reduce){
+    html{scroll-behavior:auto}
+    *,*::before,*::after{animation:none!important;transition:none!important}
+  }
+  body{
+    margin:0;background:var(--paper);color:var(--ink);
+    font-family:var(--font-body);font-size:17px;line-height:1.6;
+    -webkit-font-smoothing:antialiased;
+  }
+  h1,h2,h3,h4{font-family:var(--font-display);line-height:1.1;margin:0;text-wrap:balance}
+  p{margin:0}
+  a{color:inherit}
+  img,svg{max-width:100%}
+  :focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:2px}
+
+  .wrap{max-width:1160px;margin:0 auto;padding:0 24px}
+  .eyebrow{
+    font-family:var(--font-mono);font-size:12px;letter-spacing:.18em;
+    text-transform:uppercase;color:var(--accent);font-weight:600;
+    display:flex;align-items:center;gap:12px;
+  }
+  .eyebrow::before{content:"";width:28px;height:1px;background:var(--accent);flex:none}
+  .section{padding:96px 0}
+  .section-head{max-width:640px;display:grid;gap:16px;margin-bottom:56px}
+  .section-head h2{font-size:clamp(30px,4.4vw,44px);font-weight:700;letter-spacing:-.01em}
+  .section-head p{color:var(--ink-2);font-size:18px}
+  .mono{font-family:var(--font-mono);font-variant-numeric:tabular-nums}
+
+  /* ============ NAV ============ */
+  .topbar{
+    position:sticky;top:0;z-index:50;
+    background:color-mix(in srgb,var(--paper) 88%,transparent);
+    backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
+    border-bottom:1px solid var(--line);
+  }
+  .topbar-in{display:flex;align-items:center;gap:32px;height:68px;max-width:1160px;margin:0 auto;padding:0 24px}
+  .logo{display:flex;align-items:baseline;gap:10px;text-decoration:none;flex:none}
+  .logo-mark{
+    font-family:var(--font-display);font-weight:800;font-size:26px;letter-spacing:.02em;
+    color:var(--accent);
+  }
+  .logo-sub{font-family:var(--font-mono);font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--steel)}
+  .nav{display:flex;gap:4px;margin-left:auto}
+  .nav a{
+    text-decoration:none;font-size:15px;font-weight:500;color:var(--ink-2);
+    padding:8px 14px;border-radius:99px;transition:color .15s,background .15s;
+  }
+  .nav a:hover{color:var(--ink);background:var(--paper-2)}
+  .btn{
+    display:inline-flex;align-items:center;gap:10px;
+    font-family:var(--font-display);font-weight:600;font-size:15px;letter-spacing:.02em;
+    padding:12px 22px;border-radius:var(--radius);text-decoration:none;
+    border:1px solid transparent;cursor:pointer;transition:transform .15s,background .15s,border-color .15s;
+  }
+  .btn:active{transform:translateY(1px)}
+  .btn-primary{background:var(--accent);color:#fff}
+  .btn-primary:hover{background:var(--accent-ink)}
+  .btn-ghost{border-color:var(--line);color:var(--ink);background:transparent}
+  .btn-ghost:hover{border-color:var(--steel)}
+  .topbar .btn{padding:9px 18px;flex:none}
+  .menu-toggle{display:none;margin-left:auto;background:none;border:1px solid var(--line);border-radius:var(--radius);padding:8px 12px;color:var(--ink);font-size:15px;cursor:pointer}
+
+  /* ============ HERO ============ */
+  .hero{border-bottom:1px solid var(--line);overflow:hidden}
+  .hero-in{
+    display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:48px;
+    align-items:center;padding:88px 24px 72px;max-width:1160px;margin:0 auto;
+  }
+  .hero-copy{display:grid;gap:26px}
+  .hero h1{
+    font-size:clamp(40px,6vw,68px);font-weight:800;letter-spacing:-.015em;line-height:1.03;
+  }
+  .hero h1 em{font-style:normal;color:var(--accent)}
+  .hero-lead{font-size:19px;color:var(--ink-2);max-width:34em}
+  .hero-cta{display:flex;gap:14px;flex-wrap:wrap}
+  .hero-fig{position:relative;min-width:0}
+  .hero-fig svg{display:block;width:100%;height:auto}
+  .fig-caption{
+    margin-top:14px;font-family:var(--font-mono);font-size:11.5px;color:var(--steel);
+    letter-spacing:.08em;text-transform:uppercase;display:flex;justify-content:space-between;gap:12px;
+    border-top:1px solid var(--line);padding-top:10px;
+  }
+
+  /* stats strip */
+  .stats{border-top:1px solid var(--line)}
+  .stats-in{
+    max-width:1160px;margin:0 auto;padding:0 24px;
+    display:grid;grid-template-columns:repeat(4,1fr);
+  }
+  .stat{padding:28px 24px;border-left:1px solid var(--line);display:grid;gap:4px}
+  .stat:first-child{border-left:none;padding-left:0}
+  .stat b{font-family:var(--font-display);font-size:30px;font-weight:700;letter-spacing:-.01em;font-variant-numeric:tabular-nums}
+  .stat b sup{font-size:.5em;font-weight:600}
+  .stat span{font-size:13.5px;color:var(--steel)}
+
+  /* ============ SEGMENTS ============ */
+  .seg-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
+  .seg{
+    background:var(--card);border:1px solid var(--line);border-radius:var(--radius);
+    padding:30px 28px 32px;display:grid;gap:14px;align-content:start;
+    box-shadow:var(--shadow);position:relative;transition:transform .2s,border-color .2s;
+  }
+  .seg:hover{transform:translateY(-3px);border-color:var(--steel)}
+  .seg-num{font-family:var(--font-mono);font-size:11.5px;color:var(--steel);letter-spacing:.14em}
+  .seg h3{font-size:23px;font-weight:700}
+  .seg p{color:var(--ink-2);font-size:15.5px}
+  .seg-icon{width:44px;height:44px;color:var(--accent)}
+  .seg-link{
+    margin-top:6px;font-family:var(--font-display);font-weight:600;font-size:14.5px;
+    color:var(--accent-ink);text-decoration:none;display:inline-flex;align-items:center;gap:6px;
+  }
+  .seg-link:hover{text-decoration:underline}
+
+  /* ============ PRODUCTS ============ */
+  .products{background:var(--paper-2);border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+  .prod-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:20px}
+  .prod{
+    background:var(--card);border:1px solid var(--line);border-radius:var(--radius);
+    padding:32px;display:grid;grid-template-columns:auto 1fr;gap:22px;align-items:start;
+    box-shadow:var(--shadow);
+  }
+  .prod-icon{
+    width:64px;height:64px;flex:none;color:var(--ink);
+    background:var(--paper-2);border:1px solid var(--line);border-radius:var(--radius);
+    display:grid;place-items:center;
+  }
+  .prod-icon svg{width:38px;height:38px}
+  .prod-body{display:grid;gap:8px}
+  .prod h3{font-size:20px;font-weight:700}
+  .prod p{color:var(--ink-2);font-size:15.5px}
+  .prod-spec{
+    font-family:var(--font-mono);font-size:12px;color:var(--steel);
+    letter-spacing:.06em;margin-top:6px;display:flex;gap:18px;flex-wrap:wrap;
+  }
+  .prod-spec b{color:var(--accent-ink);font-weight:600}
+
+  /* ============ WHY / USP (dark band) ============ */
+  .why{background:var(--dark-ground);color:var(--dark-ink)}
+  .why .eyebrow{color:var(--accent)}
+  .why .section-head p{color:color-mix(in srgb,var(--dark-ink) 72%,transparent)}
+  .usp-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:0;border:1px solid rgba(255,255,255,.14);border-radius:var(--radius);overflow:hidden}
+  .usp{
+    padding:34px 34px;display:grid;gap:10px;align-content:start;
+    border-top:1px solid rgba(255,255,255,.14);
+  }
+  .usp:nth-child(odd){border-right:1px solid rgba(255,255,255,.14)}
+  .usp:nth-child(-n+2){border-top:none}
+  .usp .mono-tag{font-family:var(--font-mono);font-size:11.5px;letter-spacing:.14em;color:var(--accent);text-transform:uppercase}
+  .usp h3{font-size:21px;font-weight:700}
+  .usp p{font-size:15.5px;color:color-mix(in srgb,var(--dark-ink) 72%,transparent)}
+
+  /* ============ ABOUT ============ */
+  .about-in{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:64px;align-items:start}
+  .about-fig{position:sticky;top:100px}
+  .timeline{display:grid;gap:0;border-left:1px solid var(--line);margin-top:8px}
+  .tl{padding:18px 0 18px 28px;position:relative;display:grid;gap:4px}
+  .tl::before{
+    content:"";position:absolute;left:-5px;top:27px;width:9px;height:9px;border-radius:50%;
+    background:var(--paper);border:2px solid var(--accent);
+  }
+  .tl time{font-family:var(--font-mono);font-size:12.5px;color:var(--accent-ink);letter-spacing:.08em;font-weight:600}
+  .tl h3{font-size:18px;font-weight:700}
+  .tl p{font-size:15px;color:var(--ink-2)}
+
+  /* ============ CONTACT ============ */
+  .contact{background:var(--paper-2);border-top:1px solid var(--line)}
+  .contact-in{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:56px;align-items:start}
+  .contact-list{display:grid;gap:0;margin-top:12px}
+  .c-row{
+    display:grid;grid-template-columns:120px 1fr;gap:16px;padding:16px 0;
+    border-top:1px solid var(--line);font-size:16px;align-items:baseline;
+  }
+  .c-row dt{font-family:var(--font-mono);font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--steel);margin:0}
+  .c-row dd{margin:0}
+  .c-row a{color:var(--accent-ink);text-decoration:none;font-weight:600}
+  .c-row a:hover{text-decoration:underline}
+  .form{
+    background:var(--card);border:1px solid var(--line);border-radius:var(--radius);
+    padding:36px;box-shadow:var(--shadow);display:grid;gap:18px;
+  }
+  .form h3{font-size:22px;font-weight:700}
+  .f-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+  .field{display:grid;gap:6px}
+  .field.full{grid-column:1/-1}
+  .field label{font-size:13.5px;font-weight:600;color:var(--ink-2)}
+  .field input,.field select,.field textarea{
+    font:inherit;font-size:15.5px;color:var(--ink);
+    background:var(--paper);border:1px solid var(--line);border-radius:var(--radius);
+    padding:11px 14px;width:100%;
+  }
+  .field textarea{min-height:110px;resize:vertical}
+  .field input:focus,.field select:focus,.field textarea:focus{outline:2px solid var(--accent);outline-offset:0;border-color:transparent}
+  .form-note{font-size:13px;color:var(--steel)}
+  .form-ok{
+    display:none;background:color-mix(in srgb,var(--accent) 10%,var(--card));
+    border:1px solid var(--accent);border-radius:var(--radius);padding:14px 16px;font-size:15px;
+  }
+  .form.sent .form-ok{display:block}
+
+  /* ============ FOOTER ============ */
+  footer{background:var(--dark-ground);color:var(--dark-ink);padding:56px 0 40px}
+  .foot-in{display:grid;grid-template-columns:2fr 1fr 1fr 1fr;gap:40px}
+  .foot-in h4{font-size:14px;letter-spacing:.1em;text-transform:uppercase;font-weight:700;margin-bottom:14px;color:color-mix(in srgb,var(--dark-ink) 60%,transparent)}
+  .foot-in ul{list-style:none;margin:0;padding:0;display:grid;gap:9px}
+  .foot-in a{color:color-mix(in srgb,var(--dark-ink) 85%,transparent);text-decoration:none;font-size:15px}
+  .foot-in a:hover{color:var(--dark-ink);text-decoration:underline}
+  .foot-brand{display:grid;gap:12px;align-content:start}
+  .foot-brand p{font-size:14.5px;color:color-mix(in srgb,var(--dark-ink) 65%,transparent);max-width:30em}
+  .foot-base{
+    margin-top:48px;padding-top:22px;border-top:1px solid rgba(255,255,255,.14);
+    display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;
+    font-family:var(--font-mono);font-size:12px;color:color-mix(in srgb,var(--dark-ink) 55%,transparent);
+    letter-spacing:.06em;
+  }
+
+  /* ============ REVEAL ============ */
+  .reveal{opacity:0;transform:translateY(18px);transition:opacity .6s ease,transform .6s ease}
+  .reveal.in{opacity:1;transform:none}
+  @media (prefers-reduced-motion: reduce){.reveal{opacity:1;transform:none}}
+
+  /* ============ RESPONSIVE ============ */
+  @media (max-width: 920px){
+    .hero-in{grid-template-columns:1fr;padding-top:56px}
+    .hero-fig{max-width:480px}
+    .stats-in{grid-template-columns:repeat(2,1fr)}
+    .stat{padding-left:20px}
+    .stat:nth-child(odd){border-left:none;padding-left:0}
+    .seg-grid{grid-template-columns:1fr}
+    .prod-grid{grid-template-columns:1fr}
+    .usp-grid{grid-template-columns:1fr}
+    .usp:nth-child(odd){border-right:none}
+    .usp:nth-child(2){border-top:1px solid rgba(255,255,255,.14)}
+    .about-in,.contact-in{grid-template-columns:1fr;gap:40px}
+    .about-fig{position:static}
+    .foot-in{grid-template-columns:1fr 1fr}
+    .nav{
+      display:none;position:absolute;top:68px;left:0;right:0;
+      background:var(--paper);border-bottom:1px solid var(--line);
+      flex-direction:column;padding:12px 24px 18px;gap:2px;
+    }
+    .nav.open{display:flex}
+    .menu-toggle{display:block}
+    .topbar .btn{display:none}
+    .section{padding:72px 0}
+    .f-grid{grid-template-columns:1fr}
+  }
+</style>
+</head>
+<body>
+
+<!-- ================= NAV ================= -->
+<header class="topbar">
+  <div class="topbar-in">
+    <a class="logo" href="#top" aria-label="MAFA – till startsidan">
+      <span class="logo-mark">MAFA</span>
+      <span class="logo-sub">Ängelholm · Sedan 1958</span>
+    </a>
+    <button class="menu-toggle" aria-expanded="false" aria-controls="mainnav">Meny</button>
+    <nav class="nav" id="mainnav" aria-label="Huvudmeny">
+      <a href="#omraden">Områden</a>
+      <a href="#produkter">Produkter</a>
+      <a href="#varfor">Varför MAFA</a>
+      <a href="#om">Om oss</a>
+      <a href="#kontakt">Kontakt</a>
+    </nav>
+    <a class="btn btn-primary" href="#kontakt">Begär offert</a>
+  </div>
+</header>
+
+<!-- ================= HERO ================= -->
+<section class="hero" id="top">
+  <div class="hero-in">
+    <div class="hero-copy">
+      <p class="eyebrow">Silos &amp; hantering av bulkvara</p>
+      <h1>Lagring som håller.<br><em>I generationer.</em></h1>
+      <p class="hero-lead">
+        Sedan 1958 utvecklar och tillverkar vi silos, transportskruvar och
+        utfodringssystem i vår egen fabrik i Ängelholm — skräddarsydda lösningar
+        för lantbruk, industri och bioenergi.
+      </p>
+      <div class="hero-cta">
+        <a class="btn btn-primary" href="#kontakt">Begär offert</a>
+        <a class="btn btn-ghost" href="#produkter">Se produkterna</a>
+      </div>
+    </div>
+
+    <figure class="hero-fig" aria-hidden="true">
+      <!-- Teknisk ritning: två silos med måttannoteringar -->
+      <svg viewBox="0 0 420 380" fill="none">
+        <g stroke="currentColor" opacity=".92">
+          <!-- stor silo -->
+          <g stroke-width="2">
+            <path d="M120 70 h110 v170 l-55 62 -55 -62 Z" stroke="currentColor"/>
+            <path d="M120 70 q55 -26 110 0" />
+            <line x1="120" y1="120" x2="230" y2="120" opacity=".35"/>
+            <line x1="120" y1="170" x2="230" y2="170" opacity=".35"/>
+            <line x1="120" y1="220" x2="230" y2="220" opacity=".35"/>
+            <!-- ben -->
+            <line x1="128" y1="230" x2="128" y2="330"/>
+            <line x1="222" y1="230" x2="222" y2="330"/>
+            <line x1="112" y1="332" x2="144" y2="332" stroke-width="3"/>
+            <line x1="206" y1="332" x2="238" y2="332" stroke-width="3"/>
+            <!-- utlopp -->
+            <rect x="167" y="302" width="16" height="22" rx="2"/>
+          </g>
+          <!-- liten silo -->
+          <g stroke-width="2">
+            <path d="M290 130 h70 v120 l-35 44 -35 -44 Z"/>
+            <path d="M290 130 q35 -18 70 0"/>
+            <line x1="296" y1="252" x2="296" y2="330"/>
+            <line x1="354" y1="252" x2="354" y2="330"/>
+            <line x1="284" y1="332" x2="308" y2="332" stroke-width="3"/>
+            <line x1="342" y1="332" x2="366" y2="332" stroke-width="3"/>
+          </g>
+          <!-- skruvtransportör -->
+          <g stroke-width="2">
+            <line x1="175" y1="316" x2="330" y2="212"/>
+            <line x1="180" y1="324" x2="335" y2="220"/>
+          </g>
+        </g>
+        <!-- måttlinjer (accent) -->
+        <g stroke="var(--accent)" stroke-width="1">
+          <line x1="92" y1="52" x2="92" y2="332"/>
+          <line x1="86" y1="52" x2="98" y2="52"/>
+          <line x1="86" y1="332" x2="98" y2="332"/>
+          <line x1="120" y1="36" x2="230" y2="36"/>
+          <line x1="120" y1="30" x2="120" y2="42"/>
+          <line x1="230" y1="30" x2="230" y2="42"/>
+        </g>
+        <g fill="var(--accent)" font-family="ui-monospace,Consolas,monospace" font-size="11" letter-spacing=".08em">
+          <text x="60" y="196" transform="rotate(-90 60 196)" text-anchor="middle">H 5,3–11,5 M</text>
+          <text x="175" y="24" text-anchor="middle">Ø 1,88–3,5 M</text>
+          <text x="330" y="360" text-anchor="middle">UNIK UNS</text>
+          <text x="175" y="360" text-anchor="middle">UNIK UNL · 6–189 M³</text>
+        </g>
+      </svg>
+      <figcaption class="fig-caption">
+        <span>Fig. 01 — Silosystem med transportskruv</span>
+        <span>Skala 1:100</span>
+      </figcaption>
+    </figure>
+  </div>
+
+  <div class="stats">
+    <div class="stats-in">
+      <div class="stat"><b>1958</b><span>Grundat i Ängelholm — fortfarande egen fabrik</span></div>
+      <div class="stat"><b>6–189 m<sup>3</sup></b><span>Silovolymer, alltid självtömmande med kona</span></div>
+      <div class="stat"><b>10 år</b><span>Garanti mot genomrostning på UNIK-silos</span></div>
+      <div class="stat"><b>3 000+</b><span>Levererade anläggningar i Norden och Europa</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= SEGMENTS ================= -->
+<section class="section" id="omraden">
+  <div class="wrap">
+    <div class="section-head reveal">
+      <p class="eyebrow">Våra områden</p>
+      <h2>Tre branscher. En och samma noggrannhet.</h2>
+      <p>Oavsett om du lagrar foder, granulat eller pellets bygger vi system som
+         gör vardagen enklare, säkrare och mer lönsam.</p>
+    </div>
+    <div class="seg-grid">
+      <article class="seg reveal">
+        <svg class="seg-icon" viewBox="0 0 44 44" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+          <path d="M6 34 L22 12 L38 34" stroke-linejoin="round"/>
+          <line x1="6" y1="34" x2="38" y2="34"/>
+          <line x1="22" y1="20" x2="22" y2="34" opacity=".5"/>
+        </svg>
+        <span class="seg-num">01 / LANTBRUK</span>
+        <h3>Lantbruk</h3>
+        <p>Fodersilos och utfodringssystem för gris, nöt och fjäderfä. Rätt silo
+           håller fodret fräscht och skyddat — bättre näringsvärde och friskare djur.</p>
+        <a class="seg-link" href="#produkter">Se lösningar →</a>
+      </article>
+      <article class="seg reveal">
+        <svg class="seg-icon" viewBox="0 0 44 44" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+          <rect x="8" y="16" width="28" height="20" rx="2"/>
+          <path d="M14 16 V10 h6 v6 M24 16 v-4 h6 v4"/>
+          <line x1="8" y1="26" x2="36" y2="26" opacity=".5"/>
+        </svg>
+        <span class="seg-num">02 / INDUSTRI</span>
+        <h3>Industri</h3>
+        <p>Lagring och intern transport av granulat, spannmål och andra bulkvaror.
+           Skräddarsytt efter er process — från enskild silo till komplett system.</p>
+        <a class="seg-link" href="#produkter">Se lösningar →</a>
+      </article>
+      <article class="seg reveal">
+        <svg class="seg-icon" viewBox="0 0 44 44" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+          <path d="M22 6 C14 16 12 22 12 27 a10 10 0 0 0 20 0 C32 22 30 16 22 6 Z" stroke-linejoin="round"/>
+          <path d="M22 22 c-3 4 -4 6 -4 8 a4 4 0 0 0 8 0 c0 -2 -1 -4 -4 -8 Z" opacity=".5"/>
+        </svg>
+        <span class="seg-num">03 / BIOENERGI</span>
+        <h3>Bioenergi</h3>
+        <p>Trygga och hållbara system för bränslepellets och träpulver — från
+           enskilda fastigheter till stora värmeverk och industrianläggningar.</p>
+        <a class="seg-link" href="#produkter">Se lösningar →</a>
+      </article>
+    </div>
+  </div>
+</section>
+
+<!-- ================= PRODUCTS ================= -->
+<section class="section products" id="produkter">
+  <div class="wrap">
+    <div class="section-head reveal">
+      <p class="eyebrow">Produkter</p>
+      <h2>Tillverkat i vår egen fabrik i Ängelholm.</h2>
+      <p>Vi kontrollerar hela kedjan — från plåt till färdigmonterad silo. Det är
+         så vi kan lämna tio års garanti mot genomrostning.</p>
+    </div>
+    <div class="prod-grid">
+      <article class="prod reveal">
+        <div class="prod-icon">
+          <svg viewBox="0 0 38 38" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <path d="M11 8 h16 v16 l-8 8 -8 -8 Z" stroke-linejoin="round"/>
+            <path d="M11 8 q8 -4 16 0"/>
+          </svg>
+        </div>
+        <div class="prod-body">
+          <h3>UNIK-silos</h3>
+          <p>Fabriksmonterade silos i flera storlekar, material och utföranden.
+             Alla med kona och helt självtömmande — inget foder blir stående.</p>
+          <p class="prod-spec"><span>VOLYM <b>6–189 m³</b></span><span>GARANTI <b>10 ÅR</b></span></p>
+        </div>
+      </article>
+      <article class="prod reveal">
+        <div class="prod-icon">
+          <svg viewBox="0 0 38 38" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <line x1="6" y1="30" x2="32" y2="10"/>
+            <path d="M9 27 l4 3 M14 23 l4 3 M19 19 l4 3 M24 15 l4 3" opacity=".6"/>
+          </svg>
+        </div>
+        <div class="prod-body">
+          <h3>Transportskruvar</h3>
+          <p>Rörskruvar och förstärkta skruvar för spannmål, pellets, foder och
+             granulat. Lång livslängd och hög driftsäkerhet, även i tuffa miljöer.</p>
+          <p class="prod-spec"><span>KAPACITET <b>UPP TILL 25 T/H</b></span><span>LÄNGD <b>KUNDANPASSAD</b></span></p>
+        </div>
+      </article>
+      <article class="prod reveal">
+        <div class="prod-icon">
+          <svg viewBox="0 0 38 38" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <rect x="6" y="10" width="10" height="12" rx="2"/>
+            <rect x="22" y="10" width="10" height="12" rx="2"/>
+            <path d="M11 22 v6 h16 v-6" opacity=".6"/>
+            <line x1="19" y1="28" x2="19" y2="33"/>
+          </svg>
+        </div>
+        <div class="prod-body">
+          <h3>Utfodringssystem</h3>
+          <p>Kompletta system från silo till foderplats — utformade för hygien,
+             precision och minimalt spill i modern djurhållning.</p>
+          <p class="prod-spec"><span>FÖR <b>GRIS · NÖT · FJÄDERFÄ</b></span></p>
+        </div>
+      </article>
+      <article class="prod reveal">
+        <div class="prod-icon">
+          <svg viewBox="0 0 38 38" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <circle cx="19" cy="19" r="7"/>
+            <path d="M19 6 v4 M19 28 v4 M6 19 h4 M28 19 h4 M9.8 9.8 l2.8 2.8 M25.4 25.4 l2.8 2.8 M28.2 9.8 l-2.8 2.8 M12.6 25.4 l-2.8 2.8"/>
+          </svg>
+        </div>
+        <div class="prod-body">
+          <h3>Tillbehör &amp; service</h3>
+          <p>Nivåvakter, vägning, filter och reservdelar — plus rådgivning och
+             service som håller anläggningen igång år efter år.</p>
+          <p class="prod-spec"><span>SUPPORT <b>HELA LIVSCYKELN</b></span></p>
+        </div>
+      </article>
+    </div>
+  </div>
+</section>
+
+<!-- ================= WHY ================= -->
+<section class="section why" id="varfor">
+  <div class="wrap">
+    <div class="section-head reveal">
+      <p class="eyebrow">Varför MAFA</p>
+      <h2>Det som skiljer en silo från en MAFA-silo.</h2>
+      <p>Vi har byggt lagringssystem i över 65 år. Detaljerna nedan är skälet
+         till att våra kunder kommer tillbaka.</p>
+    </div>
+    <div class="usp-grid reveal">
+      <div class="usp">
+        <span class="mono-tag">Garanti</span>
+        <h3>10 år mot genomrostning</h3>
+        <p>UNIK-serien levereras med tio års garanti mot genomrostning —
+           ett kvitto på materialval och ytbehandling som håller.</p>
+      </div>
+      <div class="usp">
+        <span class="mono-tag">Konstruktion</span>
+        <h3>Alltid självtömmande</h3>
+        <p>Alla silos byggs med kona. Innehållet tömmer sig självt — ingen
+           kvarstående vara som möglar eller sätter igen systemet.</p>
+      </div>
+      <div class="usp">
+        <span class="mono-tag">Tillverkning</span>
+        <h3>Egen fabrik i Skåne</h3>
+        <p>Det mesta tillverkas i vår fabrik i Ängelholm. Korta ledtider,
+           full kontroll på kvaliteten och närhet när du behöver oss.</p>
+      </div>
+      <div class="usp">
+        <span class="mono-tag">Anpassning</span>
+        <h3>Skräddarsytt, inte standardhyllan</h3>
+        <p>Vi dimensionerar volym, material och transportlösning efter din
+           verksamhet — från första skiss till driftsatt anläggning.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= ABOUT ================= -->
+<section class="section" id="om">
+  <div class="wrap about-in">
+    <div class="about-fig reveal">
+      <p class="eyebrow">Om oss</p>
+      <h2 style="font-size:clamp(28px,3.6vw,38px);margin-top:16px">
+        Ett familjärt verkstadsbolag med 65+ år i branschen.
+      </h2>
+      <p style="color:var(--ink-2);margin-top:16px;font-size:17px">
+        MAFA startade 1958 som en mekanisk verkstad i Ängelholm. I dag är vi en
+        av Nordens ledande tillverkare av silos och system för lagring och
+        hantering av bulkvara — men sättet vi arbetar på är detsamma:
+        gedigen konstruktion, ärlig rådgivning och produkter som håller längre
+        än garantin lovar.
+      </p>
+    </div>
+    <div class="timeline reveal">
+      <div class="tl">
+        <time>1958</time>
+        <h3>Verkstaden grundas</h3>
+        <p>MAFA startar som mekanisk verkstad i Ängelholm med fokus på lantbrukets utrustning.</p>
+      </div>
+      <div class="tl">
+        <time>1970-tal</time>
+        <h3>Första silogenerationen</h3>
+        <p>Serietillverkningen av fodersilos inleds — grunden till dagens UNIK-program.</p>
+      </div>
+      <div class="tl">
+        <time>1990-tal</time>
+        <h3>Industri &amp; bioenergi</h3>
+        <p>Sortimentet breddas till industriell bulkhantering och system för bränslepellets.</p>
+      </div>
+      <div class="tl">
+        <time>2010-tal</time>
+        <h3>Export till Europa</h3>
+        <p>MAFA-anläggningar levereras i allt större omfattning till kunder utanför Norden.</p>
+      </div>
+      <div class="tl">
+        <time>I dag</time>
+        <h3>Nästa generation lagring</h3>
+        <p>Vidareutveckling av smarta, hållbara system — med samma fabrik och samma hantverk i grunden.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= CONTACT ================= -->
+<section class="section contact" id="kontakt">
+  <div class="wrap contact-in">
+    <div class="reveal">
+      <p class="eyebrow">Kontakt</p>
+      <h2 style="font-size:clamp(28px,3.6vw,38px);margin-top:16px">
+        Berätta vad du ska lagra.<br>Vi ritar lösningen.
+      </h2>
+      <p style="color:var(--ink-2);margin-top:16px">
+        Ring, mejla eller skicka formuläret — du får svar av en tekniker,
+        inte en växel.
+      </p>
+      <dl class="contact-list" style="margin-top:28px">
+        <div class="c-row"><dt>Besök</dt><dd>Framtidsgatan 1, 262 73 Ängelholm</dd></div>
+        <div class="c-row"><dt>Telefon</dt><dd><a href="tel:+46431445260">+46 (0)431-44 52 60</a></dd></div>
+        <div class="c-row"><dt>E-post</dt><dd><a href="mailto:info@mafa.se">info@mafa.se</a></dd></div>
+        <div class="c-row"><dt>Öppet</dt><dd>Mån–fre 07.00–16.00</dd></div>
+      </dl>
+    </div>
+    <form class="form reveal" id="offertform" novalidate>
+      <h3>Begär offert</h3>
+      <div class="f-grid">
+        <div class="field">
+          <label for="f-namn">Namn</label>
+          <input id="f-namn" name="namn" type="text" autocomplete="name" required>
+        </div>
+        <div class="field">
+          <label for="f-foretag">Företag / gård</label>
+          <input id="f-foretag" name="foretag" type="text" autocomplete="organization">
+        </div>
+        <div class="field">
+          <label for="f-epost">E-post</label>
+          <input id="f-epost" name="epost" type="email" autocomplete="email" required>
+        </div>
+        <div class="field">
+          <label for="f-omrade">Område</label>
+          <select id="f-omrade" name="omrade">
+            <option>Lantbruk</option>
+            <option>Industri</option>
+            <option>Bioenergi</option>
+            <option>Annat</option>
+          </select>
+        </div>
+        <div class="field full">
+          <label for="f-medd">Vad behöver du lagra eller transportera?</label>
+          <textarea id="f-medd" name="meddelande" placeholder="T.ex. pelleterat foder, ca 40 m³, befintlig silo ska ersättas …"></textarea>
+        </div>
+      </div>
+      <div class="form-ok" role="status">
+        Tack! Din förfrågan är noterad — vi återkommer inom en arbetsdag.
+      </div>
+      <button class="btn btn-primary" type="submit">Skicka förfrågan</button>
+      <p class="form-note">Vi använder dina uppgifter enbart för att besvara förfrågan.</p>
+    </form>
+  </div>
+</section>
+
+<!-- ================= FOOTER ================= -->
+<footer>
+  <div class="wrap foot-in">
+    <div class="foot-brand">
+      <span class="logo-mark">MAFA</span>
+      <p>Silos och system för lagring och hantering av bulkvara.
+         Utvecklat och tillverkat i Ängelholm sedan 1958.</p>
+    </div>
+    <div>
+      <h4>Produkter</h4>
+      <ul>
+        <li><a href="#produkter">UNIK-silos</a></li>
+        <li><a href="#produkter">Transportskruvar</a></li>
+        <li><a href="#produkter">Utfodringssystem</a></li>
+        <li><a href="#produkter">Tillbehör &amp; service</a></li>
+      </ul>
+    </div>
+    <div>
+      <h4>Områden</h4>
+      <ul>
+        <li><a href="#omraden">Lantbruk</a></li>
+        <li><a href="#omraden">Industri</a></li>
+        <li><a href="#omraden">Bioenergi</a></li>
+      </ul>
+    </div>
+    <div>
+      <h4>Företaget</h4>
+      <ul>
+        <li><a href="#om">Om MAFA</a></li>
+        <li><a href="#varfor">Varför MAFA</a></li>
+        <li><a href="#kontakt">Kontakt</a></li>
+      </ul>
+    </div>
+  </div>
+  <div class="wrap foot-base">
+    <span>© 2026 MAFA · Framtidsgatan 1 · 262 73 Ängelholm</span>
+    <span>ORG.NR 556193-1345 · INFO@MAFA.SE</span>
+  </div>
+</footer>
+
+<script>
+  // Mobilmeny
+  const toggle = document.querySelector('.menu-toggle');
+  const nav = document.getElementById('mainnav');
+  toggle.addEventListener('click', () => {
+    const open = nav.classList.toggle('open');
+    toggle.setAttribute('aria-expanded', String(open));
+  });
+  nav.addEventListener('click', e => {
+    if (e.target.tagName === 'A') { nav.classList.remove('open'); toggle.setAttribute('aria-expanded','false'); }
+  });
+
+  // Scroll-reveal
+  const io = new IntersectionObserver(entries => {
+    for (const en of entries) if (en.isIntersecting) { en.target.classList.add('in'); io.unobserve(en.target); }
+  }, { threshold: .12 });
+  document.querySelectorAll('.reveal').forEach(el => io.observe(el));
+
+  // Offertformulär (demo — ingen backend)
+  const form = document.getElementById('offertform');
+  form.addEventListener('submit', e => {
+    e.preventDefault();
+    if (!form.reportValidity()) return;
+    form.classList.add('sent');
+    form.querySelector('.form-ok').scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+  });
+</script>
+</body>
+</html>
