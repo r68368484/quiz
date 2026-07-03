@@ -1,0 +1,768 @@
+<!doctype html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<title>Skärmtid – spara tid, sätt gränser, blockera appar</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Skärmtidsapp: logga hur länge du använder dina appar, sätt dagliga gränser och blockera appar när tiden är slut.">
+<style>
+  /* ============ TOKENS ============ */
+  :root{
+    --ground:#F4F4F8;
+    --surface:#FFFFFF;
+    --chart-surface:#fcfcfb;
+    --ink:#15161C;
+    --ink-2:#4E5058;
+    --muted:#898781;
+    --hair:#E3E3EA;
+    --grid:#e1e0d9;
+    --baseline:#c3c2b7;
+    --accent:#4a3aa7;          /* violett – appens identitet */
+    --accent-soft:#EDEBFA;
+    --accent-ink:#FFFFFF;
+    --seq:#2a78d6;             /* diagram, sekventiell blå */
+    --seq-strong:#1c5cab;
+    --good:#0ca30c;
+    --warning:#fab219;
+    --critical:#d03b3b;
+    --good-text:#006300;
+    --warn-text:#7a5200;
+    --crit-text:#a32424;
+    --shadow:0 1px 2px rgba(21,22,28,.05),0 10px 30px rgba(21,22,28,.08);
+    --r:14px;
+    --font:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --ground:#0E0F14;
+      --surface:#181A21;
+      --chart-surface:#1a1a19;
+      --ink:#F2F2F5;
+      --ink-2:#B9BAC4;
+      --muted:#898781;
+      --hair:#272932;
+      --grid:#2c2c2a;
+      --baseline:#383835;
+      --accent:#9085e9;
+      --accent-soft:#262347;
+      --accent-ink:#12101F;
+      --seq:#3987e5;
+      --seq-strong:#86b6ef;
+      --good:#0ca30c;
+      --warning:#fab219;
+      --critical:#d03b3b;
+      --good-text:#4cc94c;
+      --warn-text:#fab219;
+      --crit-text:#f07a7a;
+      --shadow:0 1px 2px rgba(0,0,0,.4),0 10px 30px rgba(0,0,0,.45);
+    }
+  }
+  :root[data-theme="light"]{
+    --ground:#F4F4F8;--surface:#FFFFFF;--chart-surface:#fcfcfb;--ink:#15161C;--ink-2:#4E5058;
+    --muted:#898781;--hair:#E3E3EA;--grid:#e1e0d9;--baseline:#c3c2b7;
+    --accent:#4a3aa7;--accent-soft:#EDEBFA;--accent-ink:#FFFFFF;--seq:#2a78d6;--seq-strong:#1c5cab;
+    --good:#0ca30c;--warning:#fab219;--critical:#d03b3b;
+    --good-text:#006300;--warn-text:#7a5200;--crit-text:#a32424;
+    --shadow:0 1px 2px rgba(21,22,28,.05),0 10px 30px rgba(21,22,28,.08);
+  }
+  :root[data-theme="dark"]{
+    --ground:#0E0F14;--surface:#181A21;--chart-surface:#1a1a19;--ink:#F2F2F5;--ink-2:#B9BAC4;
+    --muted:#898781;--hair:#272932;--grid:#2c2c2a;--baseline:#383835;
+    --accent:#9085e9;--accent-soft:#262347;--accent-ink:#12101F;--seq:#3987e5;--seq-strong:#86b6ef;
+    --good:#0ca30c;--warning:#fab219;--critical:#d03b3b;
+    --good-text:#4cc94c;--warn-text:#fab219;--crit-text:#f07a7a;
+    --shadow:0 1px 2px rgba(0,0,0,.4),0 10px 30px rgba(0,0,0,.45);
+  }
+
+  /* ============ BASE ============ */
+  *{box-sizing:border-box}
+  body{
+    margin:0;background:var(--ground);color:var(--ink);
+    font-family:var(--font);font-size:16px;line-height:1.5;
+    -webkit-font-smoothing:antialiased;
+  }
+  button{font:inherit;cursor:pointer}
+  h1,h2,h3{margin:0;line-height:1.15}
+  :focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:4px}
+  @media (prefers-reduced-motion: reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+  .app{max-width:520px;margin:0 auto;padding:20px 16px 110px;min-height:100vh}
+
+  /* header */
+  .head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:6px 2px 18px}
+  .head h1{font-size:22px;font-weight:800;letter-spacing:-.01em;display:flex;align-items:center;gap:10px}
+  .head .dot{width:12px;height:12px;border-radius:50%;background:var(--accent);box-shadow:0 0 0 4px var(--accent-soft)}
+  .head .date{font-size:13px;color:var(--muted)}
+
+  /* cards */
+  .card{background:var(--surface);border:1px solid var(--hair);border-radius:var(--r);box-shadow:var(--shadow);padding:20px;margin-bottom:14px}
+  .card h2{font-size:15px;font-weight:700;color:var(--ink-2);margin-bottom:14px;display:flex;justify-content:space-between;align-items:center}
+  .card h2 .sub{font-size:12.5px;font-weight:500;color:var(--muted)}
+
+  /* hero stat */
+  .hero-stat{display:grid;gap:4px;padding:26px 20px}
+  .hero-stat .label{font-size:13px;color:var(--muted);letter-spacing:.04em;text-transform:uppercase;font-weight:600}
+  .hero-stat .value{font-size:46px;font-weight:800;letter-spacing:-.02em;line-height:1}
+  .hero-stat .value small{font-size:.45em;font-weight:700;color:var(--ink-2)}
+  .hero-stat .delta{font-size:13.5px;color:var(--ink-2)}
+  .hero-stat .delta b.up{color:var(--crit-text)}
+  .hero-stat .delta b.down{color:var(--good-text)}
+
+  /* app rows */
+  .rows{display:grid;gap:0}
+  .row{display:grid;grid-template-columns:auto 1fr auto;gap:14px;align-items:center;padding:14px 0;border-top:1px solid var(--hair)}
+  .row:first-child{border-top:none}
+  .row .ic{
+    width:44px;height:44px;border-radius:12px;background:var(--accent-soft);
+    display:grid;place-items:center;font-size:22px;flex:none;
+  }
+  .row .mid{min-width:0;display:grid;gap:5px}
+  .row .nm{font-weight:650;font-size:15.5px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+  .row .tm{font-size:13px;color:var(--ink-2);font-variant-numeric:tabular-nums}
+  .bar{height:6px;border-radius:4px;background:var(--hair);overflow:hidden;max-width:260px}
+  .bar i{display:block;height:100%;border-radius:4px;background:var(--seq);transition:width .3s}
+  .bar.warn i{background:var(--warning)}
+  .bar.over i{background:var(--critical)}
+  .chip{
+    font-size:11.5px;font-weight:700;padding:3px 9px;border-radius:99px;
+    display:inline-flex;align-items:center;gap:5px;letter-spacing:.02em;
+  }
+  .chip.ok{background:color-mix(in srgb,var(--good) 14%,transparent);color:var(--good-text)}
+  .chip.warn{background:color-mix(in srgb,var(--warning) 18%,transparent);color:var(--warn-text)}
+  .chip.blocked{background:color-mix(in srgb,var(--critical) 14%,transparent);color:var(--crit-text)}
+  .row .act{display:grid;gap:6px;justify-items:end}
+  .mini{
+    border:1px solid var(--hair);background:transparent;color:var(--ink);
+    border-radius:9px;padding:6px 11px;font-size:13px;font-weight:600;
+    transition:background .15s,border-color .15s;
+  }
+  .mini:hover{background:var(--accent-soft);border-color:var(--accent)}
+  .mini[disabled]{opacity:.4;cursor:not-allowed}
+  .mini.play{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+  .mini.stop{background:var(--critical);color:#fff;border-color:var(--critical)}
+
+  /* quick log group */
+  .qlog{display:flex;gap:6px}
+
+  /* ============ TABS ============ */
+  .tabbar{
+    position:fixed;bottom:0;left:0;right:0;z-index:40;
+    background:color-mix(in srgb,var(--surface) 92%,transparent);
+    backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);
+    border-top:1px solid var(--hair);
+  }
+  .tabbar-in{max-width:520px;margin:0 auto;display:grid;grid-template-columns:repeat(4,1fr)}
+  .tab{
+    background:none;border:none;color:var(--muted);font-size:11.5px;font-weight:650;
+    padding:10px 4px calc(12px + env(safe-area-inset-bottom));display:grid;gap:3px;justify-items:center;
+  }
+  .tab svg{width:22px;height:22px}
+  .tab.active{color:var(--accent)}
+  .view{display:none}
+  .view.active{display:block}
+
+  /* ============ CHART ============ */
+  .viz-root{background:var(--chart-surface);border-radius:10px;padding:14px 10px 6px;position:relative}
+  .viz-root svg{display:block;width:100%;height:auto}
+  .viz-root text{font-family:var(--font)}
+  .tooltip{
+    position:absolute;pointer-events:none;background:var(--ink);color:var(--ground);
+    font-size:12px;font-weight:600;padding:6px 10px;border-radius:8px;white-space:nowrap;
+    transform:translate(-50%,-115%);opacity:0;transition:opacity .12s;z-index:5;
+    font-variant-numeric:tabular-nums;
+  }
+  .tooltip.show{opacity:1}
+  .tbl-toggle{border:none;background:none;color:var(--accent);font-size:12.5px;font-weight:650;padding:2px 0}
+  table.datatable{width:100%;border-collapse:collapse;font-size:13.5px;margin-top:8px}
+  table.datatable th{text-align:left;color:var(--muted);font-weight:600;font-size:12px;padding:6px 4px;border-bottom:1px solid var(--hair)}
+  table.datatable td{padding:7px 4px;border-bottom:1px solid var(--hair);font-variant-numeric:tabular-nums}
+  table.datatable td:last-child,table.datatable th:last-child{text-align:right}
+
+  .kpis{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:14px}
+  .kpi{background:var(--surface);border:1px solid var(--hair);border-radius:var(--r);box-shadow:var(--shadow);padding:16px 18px;display:grid;gap:2px}
+  .kpi .l{font-size:12px;color:var(--muted);font-weight:600}
+  .kpi .v{font-size:24px;font-weight:800;letter-spacing:-.01em}
+  .kpi .v small{font-size:.55em;font-weight:700;color:var(--ink-2)}
+
+  /* ============ FORMS / MANAGE ============ */
+  .field{display:grid;gap:6px;margin-bottom:12px}
+  .field label{font-size:13px;font-weight:650;color:var(--ink-2)}
+  .field input{
+    font:inherit;background:var(--ground);color:var(--ink);
+    border:1px solid var(--hair);border-radius:10px;padding:10px 12px;width:100%;
+  }
+  .field input:focus{outline:2px solid var(--accent);outline-offset:0;border-color:transparent}
+  .btn{
+    border:none;border-radius:11px;padding:12px 18px;font-weight:700;font-size:15px;
+    background:var(--accent);color:var(--accent-ink);width:100%;
+    transition:filter .15s;
+  }
+  .btn:hover{filter:brightness(1.08)}
+  .btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--hair);width:auto}
+  .btn.danger{background:transparent;color:var(--crit-text);border:1px solid color-mix(in srgb,var(--critical) 40%,transparent);width:auto;padding:8px 12px;font-size:13px}
+  .lim-input{width:74px!important;text-align:right;font-variant-numeric:tabular-nums;padding:7px 9px!important}
+  .row .meta{font-size:12px;color:var(--muted)}
+
+  /* ============ FOKUS ============ */
+  .focus-hero{text-align:center;padding:34px 20px;display:grid;gap:14px;justify-items:center}
+  .focus-hero .big{font-size:52px;font-weight:800;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+  .focus-hero p{margin:0;color:var(--ink-2);font-size:14.5px;max-width:30em}
+  .focus-opts{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+  .focus-opts .mini{padding:10px 18px;font-size:15px}
+  .ringwrap{position:relative;width:170px;height:170px;display:grid;place-items:center}
+  .ringwrap svg{position:absolute;inset:0;transform:rotate(-90deg)}
+  .ringwrap .big{position:relative;font-size:38px}
+
+  /* live session banner */
+  .session{
+    position:fixed;left:0;right:0;bottom:64px;z-index:41;display:none;
+  }
+  .session.on{display:block}
+  .session-in{
+    max-width:488px;margin:0 auto;background:var(--accent);color:var(--accent-ink);
+    border-radius:14px;padding:12px 16px;display:flex;align-items:center;gap:12px;
+    box-shadow:var(--shadow);
+  }
+  .session-in .t{font-variant-numeric:tabular-nums;font-weight:800;font-size:18px;margin-left:auto}
+  .session-in button{
+    border:none;background:color-mix(in srgb,var(--accent-ink) 18%,transparent);
+    color:var(--accent-ink);border-radius:9px;padding:7px 14px;font-weight:700;font-size:13.5px;
+  }
+
+  /* block overlay */
+  .overlay{
+    position:fixed;inset:0;z-index:60;display:none;place-items:center;
+    background:color-mix(in srgb,var(--ground) 80%,transparent);
+    backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);padding:24px;
+  }
+  .overlay.show{display:grid}
+  .overlay-card{
+    background:var(--surface);border:1px solid var(--hair);border-radius:20px;
+    box-shadow:var(--shadow);max-width:380px;width:100%;padding:38px 30px;
+    text-align:center;display:grid;gap:14px;justify-items:center;
+  }
+  .overlay-card .em{font-size:44px}
+  .overlay-card h3{font-size:26px;font-weight:800;letter-spacing:-.01em}
+  .overlay-card p{margin:0;color:var(--ink-2);font-size:15px}
+  .overlay-card .btn{margin-top:8px}
+
+  .foot-note{text-align:center;font-size:12px;color:var(--muted);padding:18px 0 4px}
+  .foot-note button{border:none;background:none;color:var(--muted);text-decoration:underline;font-size:12px;padding:0}
+</style>
+</head>
+<body>
+
+<div class="app">
+  <header class="head">
+    <h1><span class="dot" aria-hidden="true"></span> Skärmtid</h1>
+    <span class="date" id="today-label"></span>
+  </header>
+
+  <!-- ============ VY: IDAG ============ -->
+  <section class="view active" id="view-idag">
+    <div class="card hero-stat">
+      <span class="label">Skärmtid i dag</span>
+      <span class="value" id="hero-total">0 m</span>
+      <span class="delta" id="hero-delta"></span>
+    </div>
+    <div class="card">
+      <h2>Dina appar <span class="sub">tid i dag / gräns</span></h2>
+      <div class="rows" id="rows-idag"></div>
+    </div>
+  </section>
+
+  <!-- ============ VY: STATISTIK ============ -->
+  <section class="view" id="view-stat">
+    <div class="kpis">
+      <div class="kpi"><span class="l">Snitt per dag (7 d)</span><span class="v" id="kpi-avg">–</span></div>
+      <div class="kpi"><span class="l">Mest använda appen</span><span class="v" id="kpi-top">–</span></div>
+    </div>
+    <div class="card">
+      <h2>Senaste 7 dagarna <button class="tbl-toggle" id="tbl-toggle" aria-expanded="false">Visa tabell</button></h2>
+      <div class="viz-root" id="chart-week"></div>
+      <div id="tbl-wrap" hidden></div>
+    </div>
+    <div class="card">
+      <h2>Per app denna vecka</h2>
+      <div class="rows" id="rows-week"></div>
+    </div>
+  </section>
+
+  <!-- ============ VY: APPAR ============ -->
+  <section class="view" id="view-appar">
+    <div class="card">
+      <h2>Hantera appar <span class="sub">gräns i minuter/dag</span></h2>
+      <div class="rows" id="rows-manage"></div>
+    </div>
+    <div class="card">
+      <h2>Lägg till app</h2>
+      <div class="field"><label for="na-name">Namn</label><input id="na-name" placeholder="T.ex. Reddit"></div>
+      <div class="field"><label for="na-emoji">Ikon (emoji)</label><input id="na-emoji" placeholder="📱" maxlength="4"></div>
+      <div class="field"><label for="na-limit">Daglig gräns (minuter)</label><input id="na-limit" type="number" min="5" step="5" value="30"></div>
+      <button class="btn" id="na-add">Lägg till</button>
+    </div>
+  </section>
+
+  <!-- ============ VY: FOKUS ============ -->
+  <section class="view" id="view-fokus">
+    <div class="card focus-hero" id="focus-card">
+      <!-- fylls av JS -->
+    </div>
+  </section>
+
+  <p class="foot-note">Allt sparas lokalt i din webbläsare · <button id="reset-demo">Nollställ data</button></p>
+</div>
+
+<!-- live-session -->
+<div class="session" id="session">
+  <div class="session-in">
+    <span id="session-label">📱 Instagram</span>
+    <span class="t" id="session-time">00:00</span>
+    <button id="session-stop">Stoppa</button>
+  </div>
+</div>
+
+<!-- blockeringsskärm -->
+<div class="overlay" id="overlay" role="dialog" aria-modal="true" aria-labelledby="ov-title">
+  <div class="overlay-card">
+    <span class="em" id="ov-emoji">⏳</span>
+    <h3 id="ov-title">Tiden är slut.</h3>
+    <p id="ov-text"></p>
+    <button class="btn" id="ov-close">Okej, jag tar en paus</button>
+  </div>
+</div>
+
+<!-- tabbar -->
+<nav class="tabbar" aria-label="Vyer">
+  <div class="tabbar-in">
+    <button class="tab active" data-view="idag" aria-label="I dag">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg>
+      I dag
+    </button>
+    <button class="tab" data-view="stat" aria-label="Statistik">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 20V10M10 20V4M16 20v-8M22 20H2"/></svg>
+      Statistik
+    </button>
+    <button class="tab" data-view="appar" aria-label="Appar">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="4" width="7" height="7" rx="2"/><rect x="13" y="4" width="7" height="7" rx="2"/><rect x="4" y="13" width="7" height="7" rx="2"/><rect x="13" y="13" width="7" height="7" rx="2"/></svg>
+      Appar
+    </button>
+    <button class="tab" data-view="fokus" aria-label="Fokus">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/></svg>
+      Fokus
+    </button>
+  </div>
+</nav>
+
+<script>
+'use strict';
+/* ================= DATA ================= */
+const KEY = 'skarmtid-v1';
+const DAY = 86400000;
+
+function dstr(d){ return d.toISOString().slice(0,10); }
+function todayStr(){ return dstr(new Date()); }
+
+function seed(){
+  const apps = [
+    { id:'ig',  name:'Instagram', emoji:'📸', limit:45 },
+    { id:'tt',  name:'TikTok',    emoji:'🎵', limit:30 },
+    { id:'yt',  name:'YouTube',   emoji:'▶️', limit:60 },
+    { id:'sc',  name:'Snapchat',  emoji:'👻', limit:30 },
+    { id:'game',name:'Spel',      emoji:'🎮', limit:45 },
+  ];
+  // demodata för de senaste 7 dagarna (sekunder), i dag hålls lägre
+  const usage = {};
+  const base = { ig:[38,52,41,47,55,33,12], tt:[25,31,36,22,28,34,8],
+                 yt:[48,66,39,71,52,44,15], sc:[18,24,12,26,21,15,5],
+                 game:[30,12,55,20,41,25,0] };
+  for (let i=6;i>=0;i--){
+    const d = dstr(new Date(Date.now()-i*DAY));
+    usage[d] = {};
+    for (const a of apps) usage[d][a.id] = (base[a.id][6-i]||0)*60;
+  }
+  return { apps, usage, manualBlock:{}, focus:null, session:null };
+}
+
+let S;
+try { S = JSON.parse(localStorage.getItem(KEY)) || seed(); }
+catch(e){ S = seed(); }
+if (!S.usage[todayStr()]) S.usage[todayStr()] = {};
+
+function save(){ localStorage.setItem(KEY, JSON.stringify(S)); }
+
+/* ================= HELPERS ================= */
+function usedToday(id){
+  let sec = (S.usage[todayStr()] && S.usage[todayStr()][id]) || 0;
+  if (S.session && S.session.appId === id) sec += Math.floor((Date.now()-S.session.start)/1000);
+  return sec;
+}
+function totalToday(){ return S.apps.reduce((s,a)=>s+usedToday(a.id),0); }
+function totalOn(dateStr){
+  const u = S.usage[dateStr] || {};
+  return Object.values(u).reduce((s,v)=>s+v,0);
+}
+function fmt(sec){
+  const m = Math.round(sec/60);
+  if (m < 60) return m + ' m';
+  const h = Math.floor(m/60), r = m%60;
+  return r ? h+' t '+r+' m' : h+' t';
+}
+function fmtHM(sec){ // för hero: "2 t 15 m" med small-taggar
+  const m = Math.round(sec/60);
+  if (m < 60) return m+'<small> min</small>';
+  const h = Math.floor(m/60), r = m%60;
+  return h+'<small> t </small>'+(r? r+'<small> m</small>' : '');
+}
+function focusActive(){ return S.focus && S.focus.until > Date.now(); }
+function statusOf(id){
+  const a = S.apps.find(x=>x.id===id);
+  const used = usedToday(id);
+  if (S.manualBlock[id]) return 'blocked';
+  if (focusActive() && S.focus.ids.includes(id)) return 'blocked';
+  if (used >= a.limit*60) return 'blocked';
+  if (used >= a.limit*60*0.8) return 'warn';
+  return 'ok';
+}
+const WD = ['sön','mån','tis','ons','tor','fre','lör'];
+const MN = ['jan','feb','mar','apr','maj','jun','jul','aug','sep','okt','nov','dec'];
+
+/* ================= RENDER: IDAG ================= */
+const $ = s => document.querySelector(s);
+
+function renderToday(){
+  const now = new Date();
+  $('#today-label').textContent = WD[now.getDay()]+' '+now.getDate()+' '+MN[now.getMonth()];
+
+  $('#hero-total').innerHTML = fmtHM(totalToday());
+  const yest = totalOn(dstr(new Date(Date.now()-DAY)));
+  const diff = totalToday() - yest;
+  const pct = yest ? Math.round(Math.abs(diff)/yest*100) : 0;
+  $('#hero-delta').innerHTML = diff <= 0
+    ? '<b class="down">▼ '+pct+'&thinsp;%</b> mindre än i går — bra jobbat!'
+    : '<b class="up">▲ '+pct+'&thinsp;%</b> mer än i går vid samma tid';
+
+  const wrap = $('#rows-idag'); wrap.innerHTML = '';
+  for (const a of S.apps){
+    const used = usedToday(a.id), lim = a.limit*60;
+    const st = statusOf(a.id);
+    const pctBar = Math.min(100, Math.round(used/lim*100));
+    const chip = st==='blocked' ? '<span class="chip blocked">⛔ Blockerad</span>'
+               : st==='warn'    ? '<span class="chip warn">⚠️ Nära gränsen</span>'
+               :                  '<span class="chip ok">✓ OK</span>';
+    const inSession = S.session && S.session.appId===a.id;
+    const row = document.createElement('div');
+    row.className = 'row';
+    row.innerHTML =
+      '<div class="ic">'+a.emoji+'</div>'+
+      '<div class="mid">'+
+        '<div class="nm">'+a.name+' '+chip+'</div>'+
+        '<div class="bar '+(st==='blocked'?'over':st==='warn'?'warn':'')+'"><i style="width:'+pctBar+'%"></i></div>'+
+        '<div class="tm">'+fmt(used)+' av '+a.limit+' m</div>'+
+      '</div>'+
+      '<div class="act">'+
+        (inSession
+          ? '<button class="mini stop" data-stop="1">■ Stoppa</button>'
+          : '<button class="mini play" data-start="'+a.id+'" '+(st==='blocked'?'disabled':'')+'>▶ Starta</button>')+
+        '<div class="qlog">'+
+          '<button class="mini" data-log="'+a.id+':5" '+(st==='blocked'?'disabled':'')+'>+5</button>'+
+          '<button class="mini" data-log="'+a.id+':15" '+(st==='blocked'?'disabled':'')+'>+15</button>'+
+        '</div>'+
+      '</div>';
+    wrap.appendChild(row);
+  }
+}
+
+/* ================= RENDER: STATISTIK ================= */
+function weekData(){
+  const out = [];
+  for (let i=6;i>=0;i--){
+    const d = new Date(Date.now()-i*DAY);
+    const ds = dstr(d);
+    let sec = totalOn(ds);
+    if (ds === todayStr()) sec = totalToday();
+    out.push({ date:d, sec });
+  }
+  return out;
+}
+
+function renderStats(){
+  const data = weekData();
+  const total = data.reduce((s,d)=>s+d.sec,0);
+  $('#kpi-avg').innerHTML = fmtHM(total/7);
+  const perApp = S.apps.map(a=>{
+    let s=0; for (const d in S.usage) s += S.usage[d][a.id]||0;
+    if (S.session && S.session.appId===a.id) s += Math.floor((Date.now()-S.session.start)/1000);
+    return {a, s};
+  }).sort((x,y)=>y.s-x.s);
+  $('#kpi-top').textContent = perApp[0] ? perApp[0].a.emoji+' '+perApp[0].a.name : '–';
+
+  drawWeekChart(data);
+
+  // tabellvy
+  const tw = $('#tbl-wrap');
+  tw.innerHTML = '<table class="datatable"><tr><th scope="col">Dag</th><th scope="col">Skärmtid</th></tr>'+
+    data.map(d=>'<tr><td>'+WD[d.date.getDay()]+' '+d.date.getDate()+' '+MN[d.date.getMonth()]+'</td><td>'+fmt(d.sec)+'</td></tr>').join('')+
+    '</table>';
+
+  // per app-vecka
+  const rw = $('#rows-week'); rw.innerHTML = '';
+  const maxApp = Math.max(...perApp.map(p=>p.s), 1);
+  for (const {a,s} of perApp){
+    const row = document.createElement('div');
+    row.className = 'row';
+    row.innerHTML =
+      '<div class="ic">'+a.emoji+'</div>'+
+      '<div class="mid">'+
+        '<div class="nm">'+a.name+'</div>'+
+        '<div class="bar"><i style="width:'+Math.round(s/maxApp*100)+'%"></i></div>'+
+      '</div>'+
+      '<div class="tm" style="font-size:14px;font-weight:650">'+fmt(s)+'</div>';
+    rw.appendChild(row);
+  }
+}
+
+function drawWeekChart(data){
+  const W=480, H=210, padL=38, padR=8, padT=18, padB=26;
+  const iw = W-padL-padR, ih = H-padT-padB;
+  const maxSec = Math.max(...data.map(d=>d.sec), 3600);
+  const maxH = Math.ceil(maxSec/3600); // hela timmar
+  const y = v => padT + ih - (v/(maxH*3600))*ih;
+  const bw = 34, gap = (iw-7*bw)/7;
+
+  let g = '';
+  // gridlinjer + y-etiketter (hela timmar, max 4 linjer)
+  const step = maxH<=4 ? 1 : Math.ceil(maxH/4);
+  for (let h=step; h<=maxH; h+=step){
+    g += '<line x1="'+padL+'" x2="'+(W-padR)+'" y1="'+y(h*3600)+'" y2="'+y(h*3600)+'" stroke="var(--grid)" stroke-width="1"/>';
+    g += '<text x="'+(padL-8)+'" y="'+(y(h*3600)+4)+'" text-anchor="end" font-size="11" fill="var(--muted)" style="font-variant-numeric:tabular-nums">'+h+'t</text>';
+  }
+  // baslinje
+  g += '<line x1="'+padL+'" x2="'+(W-padR)+'" y1="'+(padT+ih)+'" y2="'+(padT+ih)+'" stroke="var(--baseline)" stroke-width="1"/>';
+
+  let bars = '';
+  data.forEach((d,i)=>{
+    const x = padL + gap/2 + i*(bw+gap);
+    const by = y(d.sec), bh = Math.max(2, padT+ih-by);
+    const isToday = dstr(d.date)===todayStr();
+    const fill = isToday ? 'var(--seq-strong)' : 'var(--seq)';
+    bars += '<path d="M'+x+' '+(padT+ih)+' V'+(by+4)+' Q'+x+' '+by+' '+(x+4)+' '+by+' H'+(x+bw-4)+' Q'+(x+bw)+' '+by+' '+(x+bw)+' '+(by+4)+' V'+(padT+ih)+' Z" fill="'+fill+'"/>';
+    if (isToday){
+      bars += '<text x="'+(x+bw/2)+'" y="'+(by-7)+'" text-anchor="middle" font-size="11.5" font-weight="700" fill="var(--ink)" style="font-variant-numeric:tabular-nums">'+fmt(d.sec)+'</text>';
+    }
+    bars += '<text x="'+(x+bw/2)+'" y="'+(H-8)+'" text-anchor="middle" font-size="11" fill="'+(isToday?'var(--ink)':'var(--muted)')+'" font-weight="'+(isToday?'700':'400')+'">'+WD[d.date.getDay()]+'</text>';
+    // osynlig hover-yta (större träffyta än stapeln)
+    bars += '<rect data-i="'+i+'" x="'+(x-gap/2)+'" y="'+padT+'" width="'+(bw+gap)+'" height="'+ih+'" fill="transparent"/>';
+  });
+
+  const el = $('#chart-week');
+  el.innerHTML = '<svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Stapeldiagram över skärmtid per dag de senaste sju dagarna">'+g+bars+'</svg><div class="tooltip" id="tip"></div>';
+
+  const tip = $('#tip'), svg = el.querySelector('svg');
+  svg.addEventListener('mousemove', e=>{
+    const t = e.target.closest('rect[data-i]');
+    if (!t){ tip.classList.remove('show'); return; }
+    const d = data[+t.dataset.i];
+    tip.textContent = WD[d.date.getDay()]+' '+d.date.getDate()+' '+MN[d.date.getMonth()]+' · '+fmt(d.sec);
+    const r = el.getBoundingClientRect();
+    tip.style.left = (e.clientX-r.left)+'px';
+    tip.style.top  = (e.clientY-r.top)+'px';
+    tip.classList.add('show');
+  });
+  svg.addEventListener('mouseleave', ()=> tip.classList.remove('show'));
+}
+
+/* ================= RENDER: APPAR ================= */
+function renderManage(){
+  const wrap = $('#rows-manage'); wrap.innerHTML = '';
+  for (const a of S.apps){
+    const row = document.createElement('div');
+    row.className = 'row';
+    row.innerHTML =
+      '<div class="ic">'+a.emoji+'</div>'+
+      '<div class="mid">'+
+        '<div class="nm">'+a.name+'</div>'+
+        '<div class="meta">'+(S.manualBlock[a.id] ? 'Blockerad manuellt' : 'Gräns per dag')+'</div>'+
+      '</div>'+
+      '<div class="act">'+
+        '<div class="qlog">'+
+          '<input class="lim-input" type="number" min="5" step="5" value="'+a.limit+'" data-lim="'+a.id+'" aria-label="Gräns i minuter för '+a.name+'"> '+
+          '<button class="mini" data-block="'+a.id+'">'+(S.manualBlock[a.id]?'Lås upp':'Blockera')+'</button>'+
+        '</div>'+
+        '<button class="btn danger" data-del="'+a.id+'">Ta bort</button>'+
+      '</div>';
+    wrap.appendChild(row);
+  }
+}
+
+/* ================= RENDER: FOKUS ================= */
+function renderFocus(){
+  const c = $('#focus-card');
+  if (focusActive()){
+    const left = Math.max(0, S.focus.until - Date.now());
+    const mm = String(Math.floor(left/60000)).padStart(2,'0');
+    const ss = String(Math.floor(left/1000)%60).padStart(2,'0');
+    const frac = 1 - left/(S.focus.total||left);
+    const R=76, C=2*Math.PI*R;
+    c.innerHTML =
+      '<div class="ringwrap">'+
+        '<svg viewBox="0 0 170 170">'+
+          '<circle cx="85" cy="85" r="'+R+'" fill="none" stroke="var(--hair)" stroke-width="10"/>'+
+          '<circle cx="85" cy="85" r="'+R+'" fill="none" stroke="var(--accent)" stroke-width="10" stroke-linecap="round" '+
+            'stroke-dasharray="'+C+'" stroke-dashoffset="'+(C*frac)+'"/>'+
+        '</svg>'+
+        '<span class="big">'+mm+':'+ss+'</span>'+
+      '</div>'+
+      '<p><b>Fokusläge på.</b> '+S.focus.ids.length+' appar är blockerade tills timern går ut.</p>'+
+      '<button class="btn ghost" id="focus-cancel">Avbryt fokus</button>';
+    $('#focus-cancel').onclick = ()=>{ S.focus=null; save(); renderAll(); };
+  } else {
+    c.innerHTML =
+      '<span style="font-size:40px">🧘</span>'+
+      '<h2 style="font-size:22px;color:var(--ink)">Fokusläge</h2>'+
+      '<p>Blockera alla dina appar en stund och gör klart det du håller på med. Timern räknar ner — apparna låses upp automatiskt.</p>'+
+      '<div class="focus-opts">'+
+        '<button class="mini" data-focus="15">15 min</button>'+
+        '<button class="mini" data-focus="25">25 min</button>'+
+        '<button class="mini" data-focus="45">45 min</button>'+
+        '<button class="mini" data-focus="60">1 timme</button>'+
+      '</div>';
+  }
+}
+
+/* ================= BLOCK OVERLAY ================= */
+function showBlock(app, reason){
+  $('#ov-emoji').textContent = app ? app.emoji : '⏳';
+  $('#ov-title').textContent = app ? 'Tiden är slut för '+app.name+'.' : 'Blockerad.';
+  $('#ov-text').textContent = reason;
+  $('#overlay').classList.add('show');
+}
+$('#ov-close').onclick = ()=> $('#overlay').classList.remove('show');
+
+/* ================= SESSION (live-timer) ================= */
+function startSession(id){
+  if (statusOf(id) !== 'ok' && statusOf(id) !== 'warn') return;
+  S.session = { appId:id, start:Date.now() };
+  save(); renderAll();
+}
+function stopSession(){
+  if (!S.session) return;
+  const sec = Math.floor((Date.now()-S.session.start)/1000);
+  const day = todayStr();
+  if (!S.usage[day]) S.usage[day] = {};
+  S.usage[day][S.session.appId] = (S.usage[day][S.session.appId]||0) + sec;
+  S.session = null;
+  save(); renderAll();
+}
+function tick(){
+  // uppdatera live-siffror utan full omrendering varje sekund
+  if (S.session){
+    const a = S.apps.find(x=>x.id===S.session.appId);
+    const el = Math.floor((Date.now()-S.session.start)/1000);
+    $('#session-label').textContent = a.emoji+' '+a.name;
+    $('#session-time').textContent =
+      String(Math.floor(el/60)).padStart(2,'0')+':'+String(el%60).padStart(2,'0');
+    $('#session').classList.add('on');
+    // nådde gränsen mitt i en session? stoppa + blockera + visa skärmen
+    if (usedToday(a.id) >= a.limit*60){
+      stopSession();
+      showBlock(a, 'Du har använt hela din dagliga tid ('+a.limit+' min). Appen är blockerad till i morgon.');
+      return;
+    }
+    // håll "i dag"-vyn färsk varje 15 s under session
+    if (el % 15 === 0) renderToday();
+  } else {
+    $('#session').classList.remove('on');
+  }
+  if (focusActive()) renderFocus();
+  else if (S.focus){ S.focus = null; save(); renderAll(); }
+}
+setInterval(tick, 1000);
+
+/* ================= EVENTS ================= */
+document.addEventListener('click', e=>{
+  const t = e.target.closest('button'); if (!t) return;
+
+  if (t.dataset.view){
+    document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('active', x===t));
+    document.querySelectorAll('.view').forEach(x=>x.classList.remove('active'));
+    $('#view-'+t.dataset.view).classList.add('active');
+    if (t.dataset.view==='stat') renderStats();
+    return;
+  }
+  if (t.dataset.start){ startSession(t.dataset.start); return; }
+  if (t.dataset.stop){ stopSession(); return; }
+  if (t.dataset.log){
+    const [id, min] = t.dataset.log.split(':');
+    const day = todayStr();
+    if (!S.usage[day]) S.usage[day] = {};
+    S.usage[day][id] = (S.usage[day][id]||0) + (+min)*60;
+    const a = S.apps.find(x=>x.id===id);
+    save(); renderAll();
+    if (usedToday(id) >= a.limit*60)
+      showBlock(a, 'Du har använt hela din dagliga tid ('+a.limit+' min). Appen är blockerad till i morgon.');
+    return;
+  }
+  if (t.dataset.block){
+    const id = t.dataset.block;
+    S.manualBlock[id] = !S.manualBlock[id];
+    if (S.session && S.session.appId===id) stopSession();
+    save(); renderAll(); return;
+  }
+  if (t.dataset.del){
+    const a = S.apps.find(x=>x.id===t.dataset.del);
+    if (a && confirm('Ta bort '+a.name+'? Historiken för appen försvinner.')){
+      S.apps = S.apps.filter(x=>x.id!==t.dataset.del);
+      for (const d in S.usage) delete S.usage[d][t.dataset.del];
+      delete S.manualBlock[t.dataset.del];
+      save(); renderAll();
+    }
+    return;
+  }
+  if (t.dataset.focus){
+    const min = +t.dataset.focus;
+    S.focus = { until: Date.now()+min*60000, total: min*60000, ids: S.apps.map(a=>a.id) };
+    if (S.session) stopSession();
+    save(); renderAll(); return;
+  }
+  if (t.id==='na-add'){
+    const name = $('#na-name').value.trim();
+    const emoji = $('#na-emoji').value.trim() || '📱';
+    const limit = Math.max(5, +$('#na-limit').value || 30);
+    if (!name) { $('#na-name').focus(); return; }
+    S.apps.push({ id:'a'+Date.now(), name, emoji, limit });
+    $('#na-name').value=''; $('#na-emoji').value='';
+    save(); renderAll(); return;
+  }
+  if (t.id==='tbl-toggle'){
+    const w = $('#tbl-wrap');
+    w.hidden = !w.hidden;
+    t.textContent = w.hidden ? 'Visa tabell' : 'Dölj tabell';
+    t.setAttribute('aria-expanded', String(!w.hidden));
+    return;
+  }
+  if (t.id==='reset-demo'){
+    if (confirm('Nollställ all data och börja om med demodata?')){
+      localStorage.removeItem(KEY); location.reload();
+    }
+    return;
+  }
+});
+
+document.addEventListener('change', e=>{
+  const inp = e.target.closest('input[data-lim]'); if (!inp) return;
+  const a = S.apps.find(x=>x.id===inp.dataset.lim);
+  if (a){ a.limit = Math.max(5, +inp.value || a.limit); save(); renderAll(); }
+});
+
+/* ================= INIT ================= */
+function renderAll(){
+  renderToday();
+  renderManage();
+  renderFocus();
+  if ($('#view-stat').classList.contains('active')) renderStats();
+}
+renderAll();
+</script>
+</body>
+</html>
